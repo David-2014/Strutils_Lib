@@ -1,22 +1,29 @@
 CC = gcc
-CFLAGS = -Wall -fPIC
+CFLAGS = -Iinc -fPIC
+
+SRC = src/strutils.c
+OBJ = build/strutils.o
 
 all: static shared
 
-libstrutils.a: strutils.o
-	ar rcs libstrutils.a strutils.o
+build/strutils.o: $(SRC) inc/strutils.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) -c $< -o $@
 
-static: libstrutils.a main.c
-	$(CC) main.c -L. -lstrutils -o main_static
+build/libstrutils.a: build/strutils.o
+	ar rcs $@ $^
 
-libstrutils.so: strutils.o
-	$(CC) -shared -o libstrutils.so strutils.o
+build/libstrutils.so: build/strutils.o
+	$(CC) -shared -o $@ $^
 
-shared: libstrutils.so main.c
-	$(CC) main.c -L. -lstrutils -o main_shared
+build/main_static: src/main.c build/libstrutils.a
+	$(CC) src/main.c -Iinc -Lbuild -lstrutils -o $@
 
-bstrutils.o: bstrutils.c strutils.h
-	$(CC) $(CFLAGS) -c strutils.c
+build/main_shared: src/main.c build/libstrutils.so
+	$(CC) src/main.c -Iinc -Lbuild -lstrutils -o $@
+
+static: build/libstrutils.a build/main_static
+shared: build/libstrutils.so build/main_shared
 
 clean:
-	rm -f *.o *.a *.so main_static main_shared
+	rm -rf build/*
