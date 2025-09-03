@@ -1,0 +1,16 @@
+# Bỏ qua thư mục build
+build/
+
+# File object
+*.o
+
+# Static/Shared library
+*.a
+*.so
+
+# Binary executables
+main_static
+main_shared
+
+# Backup file
+*~
